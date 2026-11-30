@@ -1,8 +1,8 @@
 <h1 align="center">anatomy</h1>
 
 <p align="center"><b>A movement in. Live anatomy out.</b><br>
-A Claude Code skill. An image model draws the joint cut open, a video model moves it, and every angle, lever and
-millimetre on screen is measured off the picture.</p>
+A Claude Code skill. An image model draws the joint cut open, a video model moves it, and the joint's angle is
+measured off the picture frame by frame; in the push-up and the calf raise the muscle's lever and its shortening too.</p>
 
 <p align="center"><img src="docs/hero.gif" alt="A biceps curl, a push-up and a calf raise cut open, each with its tracked numbers and labels" width="100%"></p>
 
@@ -26,7 +26,7 @@ how far the muscle shortens. Out come:
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/biceps-curl.gif" alt="The biceps curl film"><br><b>Biceps curl</b><br><sub>The elbow flexes 67-132 degrees, the biceps shortens and thickens, the tendon pulls the radius.</sub></td>
+<td width="33%" valign="top"><img src="docs/biceps-curl.gif" alt="The biceps curl film"><br><b>Biceps curl</b><br><sub>The elbow flexes 67-132 degrees, read off the clip; the biceps' lever follows the textbook curve over that angle.</sub></td>
 <td width="33%" valign="top"><img src="docs/push-up.gif" alt="The push-up film"><br><b>Push-up</b><br><sub>The triceps pulls on the point of the elbow 2 cm from the hinge while the hand pushes 25 cm out: about 13 times the push.</sub></td>
 <td width="33%" valign="top"><img src="docs/calf-raise.gif" alt="The calf raise film"><br><b>Calf raise</b><br><sub>The heel rises 69 mm; on one foot the Achilles pulls 2.3 times body weight.</sub></td>
 </tr>

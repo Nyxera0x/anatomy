@@ -5,8 +5,9 @@ description: Turn a movement into live anatomy. An image model draws the joint a
 
 # Anatomy
 
-One movement in, one film and one page out. Every angle, lever and millimetre on screen is measured off the generated
-clip, never typed in.
+One movement in, one film and one page out. Every angle on screen is measured off the generated clip, and in the
+push-up and the calf raise the lever and the shortening too. The biceps example takes its lever from the textbook curve
+over its measured angle: `track.py` in the push-up shows how to measure it instead.
 
 `SKILL_DIR` is the folder this file lives in. Everything is written to `$ANATOMY_OUT/<model>` (default `./anatomy-out`).
 
@@ -23,7 +24,7 @@ clip, never typed in.
 
 | Example | Folder | What it reads off the clip |
 |---|---|---|
-| **Biceps curl** | `models/biceps-curl/` | The elbow flexes 67-132 degrees; the biceps' lever on the elbow; the tissue map of the arm. |
+| **Biceps curl** | `models/biceps-curl/` | The elbow flexes 67-132 degrees off the clip; the biceps' lever follows the textbook curve over that angle; the tissue map of the arm. |
 | **Push-up** | `models/push-up/` | The elbow opens 83 -> 163 degrees at the bottom of a push-up; the triceps' lever 1.7-2.4 cm against the hand 25 cm out, so it pulls about 13 times the push; it shortens 29 mm. |
 | **Calf raise** | `models/calf-raise/` | The ankle points 22 degrees, the heel rises 69 mm; the Achilles' lever 5.6 cm against the ball of the foot, so on one foot it pulls 2.3 times body weight; the unit shortens 22 mm. |
 
