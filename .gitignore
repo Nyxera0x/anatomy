@@ -1,0 +1,4 @@
+node_modules/
+anatomy-out/
+__pycache__/
+*.pyc

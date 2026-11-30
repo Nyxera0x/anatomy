@@ -1,0 +1,450 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>triceps push-up</title>
+<!-- The triceps push-up film (2026-11-30), the calf v1 page re-pointed at an elbow opening: the arm fills the frame, the
+     interface sits on it as thin glass (the chapter's title and text on top, the chapter pills and one control bar with
+     play, the elbow-angle slider and its degrees at the bottom), the inspector a callout beside the structure that was
+     clicked. Every value comes from data.js (models/push-up/prep.py). window.seek(t) draws frame t. -->
+<style>
+@font-face{font-family:Ser;font-weight:400;src:url(FONTS/instrument-serif/files/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:In;font-weight:400;src:url(FONTS/inter/files/inter-latin-400-normal.woff2)}
+@font-face{font-family:In;font-weight:500;src:url(FONTS/inter/files/inter-latin-500-normal.woff2)}
+@font-face{font-family:In;font-weight:600;src:url(FONTS/inter/files/inter-latin-600-normal.woff2)}
+@font-face{font-family:In;font-weight:700;src:url(FONTS/inter/files/inter-latin-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:400;src:url(FONTS/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(FONTS/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2)}
+:root{--cream:#f1e9da;--ink:#e7e9ea;--dim:#8b9196;--faint:#4d5358;--or:#ff8a3d;--yel:#ffd23f;--cyan:#38d6ff;--pink:#ff5c8d;--green:#5cf08c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px;background:#000;overflow:hidden;color:var(--ink);font-family:In,sans-serif}
+.abs{position:absolute}
+#bg{position:absolute;left:0;top:0;width:1080px;height:1350px}
+#fx,#ov,#cur{position:absolute;left:0;top:0;width:1080px;height:1350px}
+#ct em{font-style:normal}
+.fade-t{position:absolute;left:0;top:0;width:1080px;height:260px;background:linear-gradient(rgba(6,7,8,.86),rgba(6,7,8,.5) 55%,rgba(6,7,8,0))}
+.fade-b{position:absolute;left:0;top:1060px;width:1080px;height:290px;background:linear-gradient(rgba(6,7,8,0),rgba(6,7,8,.7) 40%,rgba(6,7,8,.9))}
+.glass{position:absolute;background:rgba(12,14,16,.72);border:1px solid rgba(255,255,255,.09);border-radius:16px;backdrop-filter:blur(16px)}
+.cap{font:700 10px Mono;letter-spacing:1.8px;color:var(--dim);text-transform:uppercase}
+.pill{position:absolute;top:1164px;width:166px;height:40px;border-radius:20px;display:flex;align-items:center;gap:8px;padding:0 14px;font:500 14px In;color:#c3c8cc;
+      background:rgba(12,14,16,.62);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);overflow:hidden}
+.pill .n{font:700 11px Mono;color:#6b7277}
+.pill.on{background:rgba(255,138,61,.2);border-color:rgba(255,138,61,.75);color:var(--cream)}
+.pill.on .n{color:var(--or)}
+.pill.hov{background:rgba(255,255,255,.12)}
+.pill i{position:absolute;left:0;bottom:0;height:2px;background:var(--or)}
+.meta{position:absolute;top:70px;font:400 10.5px Mono;letter-spacing:1.6px;color:#a3aab0;text-transform:uppercase}
+.meta .y{color:var(--yel);letter-spacing:.4px;text-transform:none;margin-left:10px}
+.irow{display:flex;justify-content:space-between;font:500 12px In;color:var(--dim);margin-top:6px}
+.irow b{font:600 12px Mono;color:var(--cream)}
+</style>
+</head>
+<body>
+<img id="bg">
+<div class="fade-t"></div>
+<div class="fade-b"></div>
+<canvas id="fx" width="1080" height="1350"></canvas>
+<canvas id="ov" width="1080" height="1350"></canvas>
+
+<!-- title and live chips -->
+<div class="abs" style="left:28px;top:24px;font:700 10.5px Mono;letter-spacing:2.4px;color:var(--or)">NYXERA ANATOMY · PUSH-UP ·<span id="cn" style="color:var(--cream)">OVERVIEW</span></div>
+<div class="abs" id="ct" style="left:28px;top:44px;font:400 40px/1.05 Ser;color:var(--cream)"></div>
+<div class="abs" id="cx" style="left:28px;top:92px;width:660px;font:400 15px/1.45 In;color:#cfd3d6"></div>
+<div class="abs" style="right:24px;top:18px;display:flex;gap:8px;align-items:center">
+  <span style="font:600 12px In;color:#fff;background:rgba(12,14,16,.7);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:7px 12px"><span style="color:#ff4f4f">●</span> <span id="live">LIVE 00.0 s</span></span>
+  <span id="hchip" style="font:700 13px Mono;color:#141414;background:var(--or);border-radius:16px;padding:7px 12px">83°</span>
+</div>
+<div id="pills"></div>
+<div class="meta" style="right:26px;text-align:right"><span id="m1">SAGITTAL · OVERVIEW</span> · <span id="m3">ZOOM 1.00×</span></div>
+<div class="meta" style="right:26px;top:90px;text-align:right">30 FPS · OPENCV · <span id="m2" style="color:var(--yel);letter-spacing:.4px;text-transform:none"></span></div>
+
+
+<!-- the control bar -->
+<div class="glass" style="left:22px;top:1222px;width:1036px;height:108px">
+  <div class="abs" style="left:22px;top:26px;width:56px;height:56px;border-radius:28px;background:var(--or);display:flex;align-items:center;justify-content:center"><canvas id="pi" width="22" height="22"></canvas></div>
+  <div class="abs" style="left:94px;top:32px;font:600 15px In;color:var(--cream)">Push-up</div>
+  <div class="abs" id="pst" style="left:94px;top:55px;font:700 10px Mono;letter-spacing:1.6px;color:var(--or)">PLAYING</div>
+  <canvas id="sl" class="abs" width="600" height="64" style="left:278px;top:22px"></canvas>
+  <div class="abs cap" style="right:26px;top:26px">Elbow</div>
+  <div class="abs" id="sv" style="right:24px;top:44px;font:400 40px/1 Ser;color:#fff">83°</div>
+</div>
+
+<!-- the inspector, a callout beside what was clicked -->
+<div class="glass" id="insp" style="width:276px;padding:13px 16px 14px;opacity:0">
+  <div style="display:flex;justify-content:space-between"><span class="cap">Inspector</span><span class="cap" style="color:var(--or)">selected</span></div>
+  <div id="iname" style="font:400 25px/1.1 Ser;color:var(--cream);margin-top:8px"></div>
+  <div id="ifact" style="font:400 12.5px/1.45 In;color:#bcc1c5;margin-top:5px"></div>
+  <div id="irows"></div>
+  <canvas id="ic" width="244" height="46" style="display:block;margin-top:8px"></canvas>
+</div>
+
+<canvas id="cur" width="1080" height="1350"></canvas>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, S = D.script;
+window.DURATION = D.duration;
+window.FPS = D.fps;
+const $ = (id) => document.getElementById(id);
+const fx = $('fx').getContext('2d'), ov = $('ov').getContext('2d'), cu = $('cur').getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ease5 = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const C = {yel: '#ffd23f', cyan: '#38d6ff', pink: '#ff5c8d', green: '#5cf08c', or: '#ff8a3d', cream: '#f1e9da'};
+const F = (t) => D.frames[Math.max(0, Math.min(D.frames.length - 1, Math.round(t * D.fps)))];
+const A0 = D.angMin, A1 = D.angMax;  // the slider's scale, degrees of elbow angle, around what was read off the clip
+const at = (list, t) => { let v = list[0][1]; for (const [tt, x] of list) if (tt <= t + 1e-6) v = x; return v; };
+// the canvas fonts come from CSS variables, so a type theme can restyle the labels on the arm too
+const CV = (n, d) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d;
+const FT = {label: CV('--f-label', '600 15px In'), ls: parseFloat(CV('--f-label-ls', '1.1')), tag: CV('--f-tag', '600 13px Mono')};
+// the title's second half (after the comma, else its last word) in <em>, for a theme that sets it apart
+const titleHtml = (s) => { const i = s.indexOf(', '), j = i >= 0 ? i + 2 : s.lastIndexOf(' ') + 1; return `${s.slice(0, j)}<em>${s.slice(j)}</em>`; };
+const since_ = (list, t) => { let s = list[0][0]; for (const [tt] of list) if (tt <= t + 1e-6) s = tt; return s; };
+
+// ------------------------------------------------------------ chapter pills
+const CHAP = [['00', 'Overview'], ['01', 'Triceps'], ['02', 'Olecranon'], ['03', 'Elbow'], ['04', 'The lever'], ['05', 'Tissue map']];
+const PILL = (i) => 22 + i * 174;
+$('pills').innerHTML = CHAP.map(([n, name], i) => `<div class="pill" id="p${i}" style="left:${PILL(i)}px"><span class="n">${n}</span>${name}<i id="pp${i}"></i></div>`).join('');
+const rowOf = (idx) => (idx === 6 ? 0 : idx);
+
+// ------------------------------------------------------------ the inspector's cards
+const INSPECT = {
+  triceps: ['Triceps brachii', 'Three heads down the back of the upper arm, one tendon. It straightens the elbow and pushes you up.', (f) => [['shortening', `−${f.unit.toFixed(0)} mm`], ['activation', `${Math.round(f.act * 100)} %`]], 'emg'],
+  olecranon: ['Olecranon', 'The point of the elbow, the end of the ulna. The triceps tendon pulls here; its lever is read off the frame.', (f) => [['lever', `${f.armA.toFixed(1)} cm`], ['elbow', `${f.ang.toFixed(0)}°`]], 'lever'],
+  elbow: ['Elbow joint', 'The ulna turns on the end of the humerus on cartilage: a hinge that opens the arm.', (f) => [['elbow angle', `${f.ang.toFixed(1)}°`], ['opened', `+${f.open.toFixed(0)}°`]], 'stick'],
+  hand: ['A lever on the elbow', 'Your hand pushes at the end of the forearm, the tendon pulls just behind the hinge. The ratio of the two arms is the multiplier.', (f) => [['elbow → wrist', `${f.armB.toFixed(1)} cm`], ['triceps pulls', `${f.ratio.toFixed(1)}× the push`]], 'lever'],
+  tissue: ['Tissue map', 'Every pixel sorted by colour into five tissues, counted per frame.', () => [], 'table'],
+};
+
+// ------------------------------------------------------------ the control bar: play and the elbow slider
+const SLC = {left: 22 + 278, top: 1222 + 22, ox: 12, w: 540, y: 34};  // ends short of the angle readout
+const SL = {x0: SLC.left + SLC.ox, x1: SLC.left + SLC.ox + SLC.w, y: SLC.top + SLC.y};
+const slF = (a) => clamp((a - A0) / (A1 - A0));
+const slX = (a) => SL.x0 + (SL.x1 - SL.x0) * slF(a);  // elbow angle
+const PLAY = [22 + 22 + 28, 1222 + 26 + 28];
+function slider(f, drag) {
+  const c = $('sl'), g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  const {ox, w, y} = SLC;
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(ox, y - 3, w, 6, 3); g.fill();
+  g.fillStyle = C.or; g.beginPath(); g.roundRect(ox, y - 3, w * slF(f.ang), 6, 3); g.fill();
+  g.font = '10px Mono'; g.fillStyle = '#7d848a';
+  for (let a = A0; a <= A1; a += 20) { const x = ox + w * slF(a); g.fillRect(x - .5, y + 8, 1, 4); g.fillText(`${a}°`, Math.min(x - 6, ox + w - 22), y + 26); }
+  const hx = ox + w * slF(f.ang);
+  if (drag) { g.fillStyle = 'rgba(255,138,61,.28)'; g.beginPath(); g.arc(hx, y, 17, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, y, drag ? 11 : 10, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = C.or; g.lineWidth = 3; g.stroke();
+}
+function playIcon(playing) {
+  const g = $('pi').getContext('2d');
+  g.clearRect(0, 0, 22, 22); g.fillStyle = '#141414';
+  if (playing) { g.fillRect(5, 3, 4, 16); g.fillRect(13, 3, 4, 16); } else { g.beginPath(); g.moveTo(6, 2); g.lineTo(19, 11); g.lineTo(6, 20); g.fill(); }
+}
+
+// ------------------------------------------------------------ the inspector's little drawings
+function inspectorArt(kind, f) {
+  const c = $('ic');
+  const hgt = kind === 'table' ? 64 : 46;
+  if (c.height !== hgt) c.height = hgt;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  if (kind === 'emg') {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(0, 0, c.width, c.height, 8); g.fill();
+    for (const [x, k] of [[96, 1], [160, .82]]) {
+      const a = clamp(f.act * k), r = 10 + 16 * a, gr = g.createRadialGradient(x, 21, 0, x, 21, r);
+      gr.addColorStop(0, `rgba(255,${Math.round(240 - 150 * a)},90,${0.55 + 0.45 * a})`); gr.addColorStop(1, 'rgba(255,90,30,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, 21, r, 0, Math.PI * 2); g.fill();
+    }
+    g.font = '9px Mono'; g.fillStyle = '#7d848a'; g.fillText('long', 84, 42); g.fillText('lateral', 140, 42); g.fillText('EMG', 8, 13);
+  } else if (kind === 'lever') {
+    // the forearm as a lever on the elbow: the tendon's arm behind it, the hand's arm in front, both read off the frame
+    const y = 24, x0 = c.width * 0.36, k = (c.width - x0 - 16) / Math.max(f.armB, 1), xa = x0 - f.armA * k, xb = x0 + f.armB * k;
+    g.lineCap = 'round'; g.strokeStyle = '#efe2c4'; g.lineWidth = 5; g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke();
+    g.fillStyle = C.pink; g.beginPath(); g.moveTo(x0, y + 4); g.lineTo(x0 - 7, y + 15); g.lineTo(x0 + 7, y + 15); g.closePath(); g.fill();
+    g.strokeStyle = C.cyan; g.lineWidth = 2.5; g.beginPath(); g.moveTo(xa, y - 3); g.lineTo(xa, y - 20); g.stroke();
+    g.fillStyle = C.cyan; g.beginPath(); g.moveTo(xa, y - 22); g.lineTo(xa - 4, y - 15); g.lineTo(xa + 4, y - 15); g.closePath(); g.fill();
+    g.strokeStyle = C.or; g.beginPath(); g.moveTo(xb, y - 20); g.lineTo(xb, y - 3); g.stroke();
+    g.fillStyle = C.or; g.beginPath(); g.moveTo(xb, y - 1); g.lineTo(xb - 4, y - 8); g.lineTo(xb + 4, y - 8); g.closePath(); g.fill();
+    g.font = '9px Mono'; g.fillStyle = '#7d848a';
+    g.fillText(`${f.armA.toFixed(1)}`, xa - 6, y + 20); g.fillText(`${f.armB.toFixed(1)} cm`, xb - 34, y + 20); g.fillText('elbow', x0 - 12, y + 20);
+  } else if (kind === 'stick') {
+    // the forearm laid flat to the right of the elbow, the upper arm opened from it by the angle read off the clip
+    const ex = 64, ey = 38, L = 40;
+    const r = (f.ang * Math.PI) / 180;
+    g.lineCap = 'round'; g.strokeStyle = '#efe2c4'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + L, ey); g.stroke();
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(r) * L * 0.85, ey - Math.sin(r) * L * 0.85); g.stroke();
+    g.strokeStyle = C.or; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, 15, -r, 0); g.stroke();
+    g.fillStyle = C.pink; g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI * 2); g.fill();
+    g.font = '600 13px Mono'; g.fillStyle = C.or; g.fillText(`${f.ang.toFixed(0)}°`, 128, 24);
+    g.font = '9px Mono'; g.fillStyle = '#7d848a'; g.fillText('upper arm and forearm tracked', 128, 40);
+  } else if (kind === 'table') {
+    f.comp.forEach(([n, col, p], i) => {
+      const x = (i % 2) * 124, y = Math.floor(i / 2) * 21 + 2;
+      g.fillStyle = col; g.fillRect(x, y + 2, 9, 9);
+      g.font = '500 11.5px In'; g.fillStyle = '#c7ccd0'; g.fillText(n.split(' ')[0].toLowerCase(), x + 15, y + 11);
+      g.font = '600 11.5px Mono'; g.fillStyle = '#fff'; g.fillText(`${Math.round(p)}%`, x + 84, y + 11);
+    });
+  }
+}
+// the callout sits beside the clicked structure: its side is chosen once per selection, its position follows the
+// structure averaged over a second, so it never shakes with the tracking; a thin line runs to the live point
+function smoothAnchor(key, t) {
+  let x = 0, y = 0, n = 0;
+  for (let d = -0.5; d <= 0.5001; d += 0.1) { const p = F(clamp(t + d, 0, D.duration)).anchors[key]; if (p) { x += p[0]; y += p[1]; n++; } }
+  return n ? [x / n, y / n] : null;
+}
+function inspector(t, f, sel) {
+  const el = $('insp');
+  if (!sel) { el.style.opacity = 0; return null; }
+  // in with the click; out when the chapter it was clicked in ends, so a callout never sits over the next chapter's arm
+  const I = INSPECT[sel], t0 = since_(S.select, t), ch = D.chapters[f.chap];
+  const k = ease5((t - t0) / 0.3) * (F(t0 + 0.02).chap === f.chap ? 1 : 1 - ease5((t - ch.t0) / 0.3));
+  if (k <= 0.001) { el.style.opacity = 0; return null; }
+  $('iname').textContent = I[0];
+  $('ifact').textContent = I[1];
+  $('irows').innerHTML = I[2](f).map(([a, b]) => `<div class="irow"><span>${a}</span><b>${b}</b></div>`).join('');
+  inspectorArt(I[3], f);
+  const w = 276, h = el.offsetHeight;
+  let x, y, live = null;
+  if (sel === 'tissue') { x = 1080 - 24 - w; y = 186; }
+  else {
+    const a = smoothAnchor(sel, t), a0 = smoothAnchor(sel, t0 + 0.05) || a;
+    live = f.anchors[sel];
+    if (!a || !live) { el.style.opacity = 0; return null; }
+    const right = a0[0] < 560;
+    x = clamp(right ? a[0] + 70 : a[0] - 70 - w, 24, 1080 - 24 - w);
+    y = clamp(a[1] - h / 2, 180, 1140 - h);
+  }
+  el.style.left = `${x}px`; el.style.top = `${y + (1 - k) * 10}px`; el.style.opacity = k;
+  if (live) {
+    const ex = live[0] < x ? x : x + w, ey = clamp(live[1], y + 24, y + h - 24);
+    ov.globalAlpha = k; ov.strokeStyle = 'rgba(255,138,61,.85)'; ov.lineWidth = 1.4;
+    ov.beginPath(); ov.moveTo(live[0], live[1]); ov.lineTo(ex, ey); ov.stroke();
+    ov.fillStyle = C.or; ov.beginPath(); ov.arc(ex, ey, 3, 0, Math.PI * 2); ov.fill(); ov.globalAlpha = 1;
+  }
+  return [x - 8, y - 8, x + w + 8, y + h + 8];
+}
+
+// ------------------------------------------------------------ on the arm: grid, particles, hotspots, labels, tags, divider
+const HOT = ['triceps', 'olecranon', 'elbow', 'hand'];
+function glowDot(g, x, y, r, a, hot) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3.2);
+  gr.addColorStop(0, `rgba(255,255,240,${a})`);
+  gr.addColorStop(.3, hot ? `rgba(255,205,110,${0.8 * a})` : `rgba(120,230,255,${0.7 * a})`);
+  gr.addColorStop(1, hot ? 'rgba(255,140,40,0)' : 'rgba(40,140,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3.2, 0, Math.PI * 2); g.fill();
+}
+function particles(t, f) {
+  const P = f.path;
+  if (!P || P.length < 2) return;
+  const seg = []; let L = 0;
+  for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(l); L += l; }
+  const pt = (u) => { let d = u * L; for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const k = d / seg[i]; return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; } d -= seg[i]; } return P[P.length - 1]; };
+  fx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 64; i++) {
+    const u = ((i * 0.6180339) % 1 + f.flow) % 1, [x, y] = pt(u), off = (((i * 7919) % 17) - 8) * 1.5;
+    glowDot(fx, x + off * 0.4, y + off, 2.4 + 1.8 * ((i * 31) % 5) / 4, 0.35 + 0.65 * Math.sin(Math.PI * u), true);
+  }
+  for (const [key, n, hot] of [['olecranon', 22, true], ['elbow', 16, false]]) {
+    const p = f.anchors[key]; if (!p) continue;
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + t * (0.6 + 0.4 * ((i % 3) / 2)), rr = 6 + ((i * 37) % 23) * (0.8 + f.act); glowDot(fx, p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr * 0.7, 1.6 + (i % 3), 0.25 + 0.55 * f.act, hot); }
+  }
+  fx.globalCompositeOperation = 'source-over';
+}
+function grid() {
+  fx.strokeStyle = 'rgba(150,170,185,.05)'; fx.lineWidth = 1;
+  for (let x = 0; x < 1080; x += 36) { fx.beginPath(); fx.moveTo(x + .5, 0); fx.lineTo(x + .5, 1350); fx.stroke(); }
+  for (let y = 0; y < 1350; y += 36) { fx.beginPath(); fx.moveTo(0, y + .5); fx.lineTo(1080, y + .5); fx.stroke(); }
+}
+function hotspot(p, t, sel, hov) {
+  if (!p) return;
+  const [x, y] = p, pulse = (t * 1.3) % 1;
+  ov.strokeStyle = `rgba(255,138,61,${0.7 * (1 - pulse)})`; ov.lineWidth = 2;
+  ov.beginPath(); ov.arc(x, y, 11 + 17 * pulse, 0, Math.PI * 2); ov.stroke();
+  ov.fillStyle = sel ? C.or : 'rgba(16,18,20,.85)';
+  ov.beginPath(); ov.arc(x, y, hov ? 13 : 11, 0, Math.PI * 2); ov.fill();
+  ov.strokeStyle = sel ? '#fff' : C.or; ov.lineWidth = 2; ov.stroke();
+  ov.strokeStyle = sel ? '#141414' : '#fff'; ov.lineWidth = 2;
+  ov.beginPath(); ov.moveTo(x - 5, y); ov.lineTo(x + 5, y); ov.moveTo(x, y - 5); ov.lineTo(x, y + 5); ov.stroke();
+}
+const AVOID = [[0, 0, 1080, 170], [0, 1150, 1080, 1350]];
+let AV = AVOID;
+function label(t, f, Lb, since) {
+  const p = f.anchors[Lb.key]; if (!p) return;
+  const k = clamp((since - Lb.delay) / 0.25); if (k <= 0) return;
+  const [x, y] = p;
+  const n = Math.floor(clamp((since - Lb.delay) / 0.9) * Lb.text.length), s = Lb.text.slice(0, n);
+  ov.font = FT.label;
+  const wF = ov.measureText(Lb.text).width + (Lb.text.length - 1) * FT.ls, w = ov.measureText(s).width + Math.max(0, s.length - 1) * FT.ls;
+  let tx = x + Lb.dx, ty = y + Lb.dy, bx = 0;
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const X = x + Lb.dx * sx, Y = y + Lb.dy * sy, b = Math.max(24, Math.min(1056 - wF, Lb.dx * sx < 0 ? X - wF - 16 : X + 6));
+    const r = [b - 8, Y - 14, b + wF + 8, Y + 14];
+    const hit = AV.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    if (!hit || (sx === -1 && sy === -1)) { tx = X; ty = Y; bx = b; if (!hit) break; }
+  }
+  ov.globalAlpha = k;
+  ov.strokeStyle = 'rgba(255,255,255,.9)'; ov.lineWidth = 1.2;
+  ov.beginPath(); ov.moveTo(x, y); ov.lineTo(tx, ty); ov.stroke();
+  ov.fillStyle = 'rgba(12,14,16,.82)'; ov.beginPath(); ov.roundRect(bx - 9, ty - 14, w + 18, 28, 6); ov.fill();
+  ov.fillStyle = C.cream; ov.letterSpacing = `${FT.ls}px`; ov.fillText(s, bx, ty + 5); ov.letterSpacing = '0px';
+  ov.globalAlpha = 1;
+}
+function tag(p, text, dx, dy, a) {
+  if (!p || a <= 0) return;
+  const [x, y] = [p[0] + dx, p[1] + dy];
+  ov.globalAlpha = a; ov.font = FT.tag;
+  const w = ov.measureText(text).width;
+  ov.fillStyle = 'rgba(30,18,6,.8)'; ov.strokeStyle = 'rgba(255,138,61,.9)'; ov.lineWidth = 1.2;
+  ov.beginPath(); ov.roundRect(x - 9, y - 12, w + 18, 24, 12); ov.fill(); ov.stroke();
+  ov.fillStyle = '#ffbe82'; ov.fillText(text, x, y + 4); ov.globalAlpha = 1;
+}
+const DIV_Y = 640;
+function divider(f, drag) {
+  if (f.div == null) return;
+  const x = f.div * 1080;
+  ov.strokeStyle = '#fff'; ov.lineWidth = 2; ov.beginPath(); ov.moveTo(x, 176); ov.lineTo(x, 1150); ov.stroke();
+  ov.fillStyle = '#fff'; ov.beginPath(); ov.arc(x, DIV_Y, drag ? 23 : 20, 0, Math.PI * 2); ov.fill();
+  ov.strokeStyle = C.or; ov.lineWidth = 3; ov.stroke();
+  ov.fillStyle = '#141414'; ov.beginPath();
+  ov.moveTo(x - 12, DIV_Y); ov.lineTo(x - 4, DIV_Y - 7); ov.lineTo(x - 4, DIV_Y + 7); ov.closePath();
+  ov.moveTo(x + 12, DIV_Y); ov.lineTo(x + 4, DIV_Y - 7); ov.lineTo(x + 4, DIV_Y + 7); ov.closePath(); ov.fill();
+  ov.font = '700 10.5px Mono'; ov.fillStyle = '#fff'; ov.fillText('PHOTO', x - 64, 200); ov.fillText('TISSUE MAP', x + 14, 200);
+}
+
+// ------------------------------------------------------------ the cursor: moves, clicks, drags, all off the script
+const EV = S.cursor;
+function target(e, t) {
+  const f = F(t);
+  if (e[1] === 'pt') return e[2];
+  if (e[1] === 'chap') return [PILL(e[2]) + 124, 1192];  // the tip on the pill's lower right, off its name
+  if (e[1] === 'play') return [PLAY[0] + 12, PLAY[1] + 12];
+  if (e[1] === 'slider') return [slX(f.ang), SL.y];  // the handle sits at the elbow angle
+  if (e[1] === 'divider') return [(f.div ?? 1) * 1080, DIV_Y];
+  if (e[1] === 'hot') { const p = f.anchors[e[2]]; return p || [540, 640]; }
+  return null;
+}
+const isMove = (e) => ['pt', 'chap', 'play', 'slider', 'divider', 'hot'].includes(e[1]);
+function lastMoveBefore(i) { for (let j = i; j >= 0; j--) if (isMove(EV[j])) return EV[j]; return EV[0]; }
+function cursorRaw(t) {
+  let i = -1;
+  for (let j = 0; j < EV.length; j++) if (EV[j][0] <= t) i = j;
+  // dragging: between a down and its up, the cursor holds the dragged handle
+  let down = null;
+  for (let j = 0; j <= i; j++) { if (EV[j][1] === 'down') down = lastMoveBefore(j - 1); if (EV[j][1] === 'up') down = null; }
+  if (down) return {p: target(down, t), drag: down[1]};
+  const next = EV[i + 1];
+  const here = lastMoveBefore(Math.max(0, i));
+  if (next && isMove(next)) {
+    // a long move gets more time than a short one (0.45 s to 1.05 s), never more than the gap since the last event
+    const a1 = target(here, next[0] - 1), b1 = target(next, next[0]);
+    const dur = clamp(0.45 + Math.hypot(b1[0] - a1[0], b1[1] - a1[1]) / 1500, 0.45, 1.05);
+    const t0 = Math.max(i >= 0 ? EV[i][0] : 0, next[0] - dur);
+    const a = target(here, Math.min(t, t0)), b = target(next, t);
+    const u = ease5((t - t0) / (next[0] - t0));
+    return {p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u - Math.sin(Math.PI * u) * 12]};
+  }
+  return {p: target(here, t)};
+}
+// The raw path sampled at 240 Hz and run through a zero-phase Gaussian (no lag, so clicks still land on their
+// targets): it rounds every corner of the path and keeps the tracked hotspots' frame-to-frame jitter off the arrow.
+const CUR_HZ = 240, CUR_SIG = 0.055;
+let CUR = null;
+function cursorPath() {
+  if (CUR) return CUR;
+  const n = Math.ceil(D.duration * CUR_HZ) + 1, raw = [];
+  for (let k = 0; k < n; k++) raw.push(cursorRaw(k / CUR_HZ).p);
+  const s = CUR_SIG * CUR_HZ, R = Math.ceil(3 * s), w = [];
+  for (let k = -R; k <= R; k++) w.push(Math.exp(-(k * k) / (2 * s * s)));
+  CUR = raw.map((_, k) => {
+    let x = 0, y = 0, W = 0;
+    for (let d = -R; d <= R; d++) { const q = raw[Math.max(0, Math.min(n - 1, k + d))], g = w[d + R]; x += q[0] * g; y += q[1] * g; W += g; }
+    return [x / W, y / W];
+  });
+  return CUR;
+}
+// how far the button is pressed, 0..1, eased in and out: a click dips and springs back, a drag holds it down
+function pressAt(t) {
+  let k = 0;
+  for (let j = 0; j < EV.length; j++) {
+    const e = EV[j];
+    if (e[1] === 'click') k = Math.max(k, ease5((t - e[0] + 0.07) / 0.07) * (1 - ease5((t - e[0] - 0.05) / 0.12)));
+    if (e[1] === 'down') {
+      const up = EV.slice(j + 1).find((x) => x[1] === 'up'), t1 = up ? up[0] : D.duration;
+      k = Math.max(k, ease5((t - e[0] + 0.07) / 0.07) * (1 - ease5((t - t1) / 0.12)));
+    }
+  }
+  return k;
+}
+function cursorAt(t) {
+  const P = cursorPath(), x = t * CUR_HZ, k0 = Math.max(0, Math.min(P.length - 1, Math.floor(x))), k1 = Math.min(P.length - 1, k0 + 1), u = x - k0;
+  const k = pressAt(t);
+  return {p: [P[k0][0] + (P[k1][0] - P[k0][0]) * u, P[k0][1] + (P[k1][1] - P[k0][1]) * u], press: k > 0.5, k, drag: cursorRaw(t).drag};
+}
+function drawCursor(t, c) {
+  cu.clearRect(0, 0, 1080, 1350);
+  for (const e of EV) {
+    if (!['click', 'down'].includes(e[1])) continue;
+    const k = (t - e[0]) / 0.45;
+    if (k < 0 || k > 1) continue;
+    const p = cursorAt(e[0]).p;
+    cu.strokeStyle = `rgba(255,138,61,${1 - k})`; cu.lineWidth = 3;
+    cu.beginPath(); cu.arc(p[0], p[1], 8 + 26 * k, 0, Math.PI * 2); cu.stroke();
+  }
+  const [x, y] = c.p, s = 1 - 0.12 * c.k;
+  cu.save(); cu.translate(x, y); cu.scale(s * 1.3, s * 1.3);
+  cu.beginPath(); cu.moveTo(0, 0); cu.lineTo(0, 17); cu.lineTo(4.2, 13.2); cu.lineTo(7.2, 19.8); cu.lineTo(10, 18.6); cu.lineTo(7.1, 12.2); cu.lineTo(12.6, 12.2); cu.closePath();
+  cu.shadowColor = 'rgba(0,0,0,.5)'; cu.shadowBlur = 6; cu.shadowOffsetY = 2;
+  cu.fillStyle = '#fff'; cu.fill(); cu.shadowBlur = 0; cu.shadowOffsetY = 0;
+  cu.strokeStyle = '#111'; cu.lineWidth = 1.2; cu.stroke(); cu.restore();
+}
+
+const bg = $('bg');
+const loadBg = (src) => new Promise((res) => { if (bg.getAttribute('src') === src) return res(); bg.onload = () => res(); bg.onerror = () => res(); bg.src = src; });
+window.seek = async (t) => {
+  const f = F(t);
+  await loadBg(f.bg);
+  fx.clearRect(0, 0, 1080, 1350); ov.clearRect(0, 0, 1080, 1350);
+  grid();
+  const ch = D.chapters[f.chap], since = t - ch.t0, row = rowOf(ch.idx);
+  const c = cursorAt(t);
+  const sel = at(S.select, t), playing = at(S.playing, t);
+  const card = inspector(t, f, sel), shown = card ? sel : null;
+  AV = card ? [...AVOID, card] : AVOID;
+  if (ch.particles !== false) particles(t, f);
+  for (const Lb of ch.labels) label(t, f, Lb, since);
+  if (ch.particles !== false) {  // a tag steps aside while its structure's callout is open
+    const k = clamp((since - 1.6) / 0.4);
+    if (shown !== 'triceps') tag(f.anchors.triceps, `ΔL −${f.unit.toFixed(0)} mm`, 30, 44, k);
+    if (shown !== 'olecranon') tag(f.anchors.olecranon, `× ${f.ratio.toFixed(1)} the push`, -190, 44, k);
+    if (row !== 3 && shown !== 'elbow') tag(f.anchors.elbow, `${f.ang.toFixed(0)}°`, 34, 50, k);
+  }
+  for (const h of HOT) { const p = f.anchors[h]; hotspot(p, t, sel === h, p && Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < 28); }
+  divider(f, c.drag === 'divider');
+  // header
+  $('live').textContent = `LIVE ${t.toFixed(1).padStart(4, '0')} s`;
+  $('hchip').textContent = `${f.ang.toFixed(1)}°`;
+  $('m1').textContent = `SAGITTAL · ${ch.view}`;
+  $('m2').textContent = `pull ${f.ratio.toFixed(1)}× push  ΔL −${f.unit.toFixed(0)} mm`;
+  $('m3').textContent = `ZOOM ${f.zoom.toFixed(2)}×`;
+  // pills: the open chapter, the one under the cursor, the open chapter's progress
+  CHAP.forEach((_, i) => {
+    const x0 = PILL(i), hov = c.p[0] > x0 && c.p[0] < x0 + 166 && c.p[1] > 1164 && c.p[1] < 1204;
+    $(`p${i}`).className = `pill${i === row ? ' on' : ''}${i !== row && hov ? ' hov' : ''}`;
+    $(`pp${i}`).style.width = i === row ? `${clamp(since / (ch.t1 - ch.t0)) * 100}%` : '0';
+  });
+  // the bar
+  playIcon(playing);
+  $('pst').textContent = playing ? 'PLAYING' : c.drag === 'slider' ? 'SCRUBBING' : 'PAUSED';
+  $('sv').textContent = `${f.ang.toFixed(0)}°`;
+  slider(f, c.drag === 'slider');
+  // caption
+  $('cn').textContent = `${CHAP[row][0]} ${CHAP[row][1].toUpperCase()}`;
+  $('ct').innerHTML = titleHtml(ch.title);
+  $('cx').textContent = ch.text;
+  drawCursor(t, c);
+};
+window.seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biceps curl · anatomy</title>
+<!-- The biceps curl as a live page (2026-11-29), the interactive twin of the v4 film (hud_v4.html). The generated clip
+     plays as a <video>; WebGL crops it to each chapter's camera and sorts the tissues in a shader against the film's five
+     reference colours; the overlay draws the tracked points (data from prep.py --web) over it. Chapters, play, the elbow
+     slider, the hotspots and the tissue divider all take the mouse or a finger; left alone for 25 s it runs its own tour.
+     build_page.py inlines the data and the fonts and writes the page next to the clip.
+
+     Two layouts (rev 2, 2026-11-29, after a phone audit: everything scaled to 0.36 read at 4-5 px):
+       desktop  the 1080 x 1350 stage scaled into the window, the interface inside it (the film's look);
+       phone    portrait and narrower than 760 px: the picture fills the screen (the stage grows taller than 1350 and the
+                camera crops narrower), the interface moves into #hud over it at real CSS sizes, the labels, tags and
+                hotspots on the arm are drawn UI times bigger, the inspector is a callout in CSS px.
+     Canvases are sized to the screen's pixels (devicePixelRatio), so text on the arm stays sharp on retina screens.
+     If the browser refuses to start the clip by itself (iOS Low Power Mode), the first tap starts it. -->
+<style>
+/*FONTS*/
+:root{--cream:#f1e9da;--ink:#e7e9ea;--dim:#8b9196;--or:#ff8a3d;--yel:#ffd23f;--cyan:#38d6ff;--pink:#ff5c8d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050607;overflow:hidden;color:var(--ink);font-family:In,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#wrap{position:fixed;left:0;right:0;bottom:0;top:var(--top,0px)}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1350px;transform-origin:0 0;overflow:hidden;background:#000;border-radius:6px;user-select:none;-webkit-user-select:none;touch-action:none}
+.abs{position:absolute}
+#poster,#gl,#fx,#ov{position:absolute;left:0;top:0;width:1080px;height:1350px}
+#poster{transition:opacity .4s;object-fit:cover}
+.fade-t{position:absolute;left:0;top:0;width:1080px;height:260px;background:linear-gradient(rgba(6,7,8,.86),rgba(6,7,8,.5) 55%,rgba(6,7,8,0));pointer-events:none}
+.fade-b{position:absolute;left:0;top:1060px;width:1080px;height:290px;background:linear-gradient(rgba(6,7,8,0),rgba(6,7,8,.7) 40%,rgba(6,7,8,.9));pointer-events:none}
+.glass{position:absolute;background:rgba(12,14,16,.72);border:1px solid rgba(255,255,255,.09);border-radius:16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.cap{font:700 10px Mono,monospace;letter-spacing:1.8px;color:var(--dim);text-transform:uppercase}
+.irow{display:flex;justify-content:space-between;font:500 12px In,sans-serif;color:var(--dim);margin-top:6px}
+.irow b{font:600 12px Mono,monospace;color:var(--cream)}
+
+/* the interface, desktop: inside the stage, in stage px */
+#gHead{position:absolute;left:28px;top:24px;width:760px;pointer-events:none}
+#kick{font:700 10.5px Mono,monospace;letter-spacing:2.4px;color:var(--or);white-space:nowrap}
+#ct{font:400 40px/1.05 Ser,serif;color:var(--cream);margin-top:7px}
+#cx{width:700px;font:400 15px/1.45 In,sans-serif;color:#cfd3d6;margin-top:6px}
+#gChips{position:absolute;right:24px;top:18px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.chip{font:600 12px In,sans-serif;color:#fff;background:rgba(12,14,16,.7);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:7px 12px;white-space:nowrap}
+#hchip{font:700 13px Mono,monospace;color:#141414;background:var(--or);border-radius:16px;padding:7px 12px;white-space:nowrap}
+.meta{position:absolute;right:26px;top:70px;font:400 10.5px Mono,monospace;letter-spacing:1.6px;color:#a3aab0;text-transform:uppercase;pointer-events:none;text-align:right}
+.pill{position:absolute;top:1164px;width:166px;height:40px;border-radius:20px;display:flex;align-items:center;gap:8px;padding:0 14px;font:500 14px In,sans-serif;color:#c3c8cc;cursor:pointer;white-space:nowrap;
+      background:rgba(12,14,16,.62);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden;transition:background .15s}
+.pill .n{font:700 11px Mono,monospace;color:#6b7277}
+.pill:hover{background:rgba(255,255,255,.12)}
+.pill.on{background:rgba(255,138,61,.2);border-color:rgba(255,138,61,.75);color:var(--cream)}
+.pill.on .n{color:var(--or)}
+.pill i{position:absolute;left:0;bottom:0;height:2px;background:var(--or)}
+#gBar{left:22px;top:1222px;width:1036px;height:108px}
+#playb{position:absolute;left:22px;top:26px;width:56px;height:56px;border-radius:28px;background:var(--or);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s}
+#playb:hover{transform:scale(1.06)}
+#pi{width:22px;height:22px}
+#blab{position:absolute;left:94px;top:32px;font:600 15px In,sans-serif;color:var(--cream);white-space:nowrap}
+#pst{position:absolute;left:94px;top:55px;font:700 10px Mono,monospace;letter-spacing:1.6px;color:var(--or)}
+#sl{position:absolute;left:278px;top:22px;width:600px;height:64px;cursor:grab;touch-action:none}
+#scap{position:absolute;right:26px;top:26px}
+#sv{position:absolute;right:24px;top:44px;font:400 40px/1 Ser,serif;color:#fff;white-space:nowrap}
+#insp{width:276px;padding:13px 16px 14px;opacity:0;pointer-events:none}
+#iname{font:400 25px/1.1 Ser,serif;color:var(--cream);margin-top:8px}
+#ifact{font:400 12.5px/1.45 In,sans-serif;color:#bcc1c5;margin-top:5px}
+#ic{display:block;margin-top:8px;width:244px;height:46px}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:rgba(12,14,16,.78);border:1px solid rgba(255,255,255,.14);
+      backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:600 15px In,sans-serif;color:var(--cream);cursor:pointer;z-index:4;white-space:nowrap}
+#hint b{width:0;height:0;border-left:12px solid var(--or);border-top:8px solid transparent;border-bottom:8px solid transparent}
+#hud{display:none;position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}
+
+/* the interface, phone: over the picture, in CSS px */
+body.mob #stage{border-radius:0}
+body.mob .fade-t,body.mob .fade-b,body.mob .meta{display:none}
+body.mob #hud{display:block}
+#hud .hf-t{position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(rgba(6,7,8,.9),rgba(6,7,8,.55) 60%,rgba(6,7,8,0))}
+#hud .hf-b{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(rgba(6,7,8,0),rgba(6,7,8,.72) 45%,rgba(6,7,8,.92))}
+body.mob #gHead{left:14px;top:12px;width:auto;right:14px}
+body.mob #kick{font-size:9px;letter-spacing:1.4px}
+body.mob #ct{font-size:23px;line-height:1.08;margin-top:6px}
+body.mob #cx{width:auto;font-size:12.5px;line-height:1.42;margin-top:5px;color:#d5d9dc}
+body.mob #gChips,body.mob #blab,body.mob #pst{display:none}
+body.mob #pills{position:absolute;left:0;right:0;bottom:78px;display:flex;gap:6px;overflow-x:auto;padding:0 10px;pointer-events:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+body.mob #pills::-webkit-scrollbar{display:none}
+body.mob .pill{position:relative;top:auto;left:auto!important;flex:none;width:auto;height:32px;border-radius:16px;padding:0 12px;gap:6px;font-size:12.5px}
+body.mob .pill .n{font-size:10px}
+body.mob #gBar{left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;height:60px;border-radius:14px;pointer-events:auto}
+body.mob #playb{left:9px;top:9px;width:42px;height:42px;border-radius:21px}
+body.mob #pi{width:18px;height:18px}
+body.mob #sl{left:60px;top:6px;width:calc(100% - 148px);height:48px}
+body.mob #scap{right:12px;top:10px;font-size:8px;letter-spacing:1.2px}
+body.mob #sv{right:12px;top:24px;font-size:24px}
+/* the inspector on a phone: a strip docked above the pills (or under the caption), text left, numbers and drawing right */
+body.mob #insp{width:auto;right:10px;padding:9px 12px 10px;border-radius:13px;display:grid;grid-template-columns:1fr 128px;column-gap:12px;align-items:start}
+body.mob #insp>div:first-child{grid-column:1/3}
+body.mob #iname{grid-column:1;grid-row:2;font-size:18px;margin-top:4px}
+body.mob #ifact{grid-column:1;grid-row:3;font-size:11.5px;line-height:1.38;margin-top:3px}
+body.mob #irows{grid-column:2;grid-row:2}
+body.mob .irow{font-size:11px;margin-top:5px}
+body.mob .irow b{font-size:11px}
+body.mob #ic{grid-column:2;grid-row:3;width:128px;height:38px;margin-top:6px}
+body.mob #insp.wide #ic{grid-column:1/3;grid-row:3;width:100%}
+body.mob #insp.wide #ifact,body.mob #insp.wide #irows{display:none}
+body.mob .cap{font-size:8.5px;letter-spacing:1.3px}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<img id="poster" src="biceps-curl-poster.webp" alt="">
+<canvas id="gl"></canvas>
+<div class="fade-t"></div>
+<div class="fade-b"></div>
+<canvas id="fx"></canvas>
+<canvas id="ov"></canvas>
+<div id="dchrome">
+  <div id="gHead"><div id="kick">NYXERA ANATOMY · BICEPS CURL · <span id="cn" style="color:var(--cream)">00 OVERVIEW</span></div><div id="ct"></div><div id="cx"></div></div>
+  <div id="gChips"><span class="chip"><span style="color:#ff4f4f">●</span> <span id="live">LIVE</span></span><span id="hchip">θ 0°</span></div>
+  <div class="meta"><span id="m1">SAGITTAL · OVERVIEW</span> · <span id="m3">ZOOM 1.00×</span></div>
+  <div class="meta" style="top:90px">24 FPS · TRACKED · <span id="m2" style="color:var(--yel);letter-spacing:.4px;text-transform:none"></span></div>
+  <div id="pills"></div>
+  <div class="glass" id="gBar">
+    <div id="playb"><canvas id="pi"></canvas></div>
+    <div id="blab">Curl loop</div>
+    <div id="pst">PLAYING</div>
+    <canvas id="sl"></canvas>
+    <div id="scap" class="cap">Elbow θ</div>
+    <div id="sv">0°</div>
+  </div>
+  <div class="glass" id="insp">
+    <div style="display:flex;justify-content:space-between"><span class="cap">Inspector</span><span class="cap" style="color:var(--or)">selected</span></div>
+    <div id="iname"></div>
+    <div id="ifact"></div>
+    <div id="irows"></div>
+    <canvas id="ic"></canvas>
+  </div>
+</div>
+</div>
+<div id="hud"><div class="hf-t"></div><div class="hf-b"></div></div>
+<div id="hint"><b></b>Tap to play</div>
+</div>
+<video id="vid" src="biceps-curl.mp4" muted playsinline webkit-playsinline loop preload="auto" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0"></video>
+<script>window.BICEPS = /*DATA*/null;</script>
+<script>
+const B = window.BICEPS;
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), vid = $('vid'), hud = $('hud'), dchrome = $('dchrome');
+const fxc = $('fx'), ovc = $('ov'), glc = $('gl');
+const fx = fxc.getContext('2d'), ov = ovc.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease5 = (x) => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); };
+const C = {yel: '#ffd23f', cyan: '#38d6ff', pink: '#ff5c8d', or: '#ff8a3d', cream: '#f1e9da'};
+const rArm = (th) => 1.6 + 2.9 * Math.sin((Math.min(th, 180) * Math.PI) / 180);
+const shortPct = (th) => { const t = th * Math.PI / 180; return 100 * (1.6 * t + 2.9 * (1 - Math.cos(t))) / 36; };
+const now = () => performance.now() / 1000;
+
+// ------------------------------------------------------------ layout: the stage's size, its scale, where the interface lives
+// L.sth   the stage's height in stage px (1350 on desktop, taller on a phone so the picture fills the screen)
+// L.k     stage px -> CSS px;  L.R  canvas pixels per stage px;  L.ui  how much bigger the marks on the arm are drawn
+// L.top / L.bot  the band the arm's marks keep to (below the caption, above the pills), in stage px
+const L = {mob: false, sth: 1350, k: 1, R: 1, ui: 1, top: 170, bot: 1150, divY: 640};
+function layout() {
+  const top = parseFloat(getComputedStyle(document.body).getPropertyValue('--top')) || +(document.body.dataset.top || 0);
+  document.body.style.setProperty('--top', `${top}px`);
+  const W = innerWidth, H = innerHeight - top, dpr = window.devicePixelRatio || 1;
+  const mob = W < 760 && H > W * 1.05;
+  if (mob !== L.mob || !layout.done) {
+    L.mob = mob; document.body.classList.toggle('mob', mob);
+    const into = mob ? hud : dchrome;
+    for (const id of ['gHead', 'gChips', 'pills', 'gBar', 'insp']) into.appendChild($(id));
+  }
+  layout.done = true;
+  if (mob) {
+    L.k = W / 1080; L.sth = Math.round(clamp(H / L.k, 1350, 2400));
+    stage.style.height = `${L.sth}px`;
+    stage.style.transform = `translate(0px,${Math.round((H - L.sth * L.k) / 2)}px) scale(${L.k})`;
+    Object.assign(hud.style, {left: '0px', top: '0px', width: `${W}px`, height: `${H}px`});
+    L.ui = clamp(0.68 / L.k, 1, 2.4);
+    // the band between the caption and the pills, measured off the laid-out interface
+    const hb = $('gHead').getBoundingClientRect(), pb = $('pills').getBoundingClientRect(), wr = $('wrap').getBoundingClientRect();
+    const sy = (H - L.sth * L.k) / 2;
+    L.top = (hb.bottom - wr.top - sy + 10) / L.k; L.bot = (pb.top - wr.top - sy - 10) / L.k;
+  } else {
+    const pad = W > 700 ? 18 : 0;
+    L.sth = 1350; stage.style.height = '1350px';
+    L.k = Math.min((W - 2 * pad) / 1080, (H - 2 * pad) / 1350);
+    stage.style.transform = `translate(${(W - 1080 * L.k) / 2}px,${(H - 1350 * L.k) / 2}px) scale(${L.k})`;
+    L.ui = 1; L.top = 170; L.bot = 1150;
+  }
+  L.divY = (L.top + L.bot) / 2;
+  stage._k = L.k;
+  // canvases at the screen's own pixel density, never below 1 canvas px per stage px
+  L.R = clamp(L.k * dpr, 1, 2);
+  for (const c of [glc, fxc, ovc, $('poster')]) { c.style.width = '1080px'; c.style.height = `${L.sth}px`; }
+  for (const c of [glc, fxc, ovc]) { const w = Math.round(1080 * L.R), h = Math.round(L.sth * L.R); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
+  sizeCanvas($('sl')); sizeCanvas($('pi')); sizeCanvas($('ic'));
+}
+// a canvas inside the interface: its drawing units are its layout size (CSS px on a phone, stage px on desktop)
+function sizeCanvas(c) {
+  const dpr = window.devicePixelRatio || 1, s = (L.mob ? 1 : L.k) * dpr;
+  const w = c.offsetWidth, h = c.offsetHeight, bw = Math.max(1, Math.round(w * s)), bh = Math.max(1, Math.round(h * s));
+  if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+  c._w = w; c._h = h; c._s = s;
+}
+function ctx2(c) { const g = c.getContext('2d'); g.setTransform(c._s, 0, 0, c._s, 0, 0); g.clearRect(0, 0, c._w, c._h); return g; }
+addEventListener('resize', layout);
+
+// ------------------------------------------------------------ the clip on the GPU: the chapter's crop and the tissue map
+const gl = glc.getContext('webgl', {premultipliedAlpha: false, preserveDrawingBuffer: false});
+const VS = `attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }`;
+const FS = `precision highp float;
+varying vec2 v; uniform sampler2D tex; uniform vec4 crop; uniform float div; uniform vec3 refs[5]; uniform vec3 outs[5];
+vec3 lin(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
+vec3 lab(vec3 c){
+  vec3 xyz = mat3(.4124564, .2126729, .0193339, .3575761, .7151522, .1191920, .1804375, .0721750, .9503041) * lin(c);
+  xyz /= vec3(.950456, 1., 1.088754);
+  vec3 f = mix(pow(max(xyz, vec3(1e-6)), vec3(1. / 3.)), 7.787 * xyz + 16. / 116., step(xyz, vec3(.008856)));
+  return vec3(116. * f.y - 16., 500. * (f.x - f.y), 200. * (f.y - f.z));
+}
+void main(){
+  vec3 c = texture2D(tex, crop.xy + v * crop.zw).rgb;
+  if (v.x > div) {
+    vec3 L = lab(c); float best = 1e9; vec3 o = vec3(0.);
+    for (int i = 0; i < 5; i++) { vec3 d = L - refs[i]; d.x *= 2.55; float e = dot(d, d); if (e < best) { best = e; o = outs[i]; } }
+    float l8 = L.x * 2.55;
+    c = l8 > 45. ? o * clamp(l8 / 180., .55, 1.15) : vec3(0.);
+  }
+  gl_FragColor = vec4(c, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const ap = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+const texo = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texo);
+for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+const U = (n) => gl.getUniformLocation(prog, n);
+// the reference colours in Lab (the film's prep.py sorts each pixel to the nearest, L weighted as OpenCV's 8-bit Lab does)
+function labJS(r, g, b) {
+  const L_ = (c) => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+  const R = L_(r), G = L_(g), Bc = L_(b);
+  let x = (.4124564 * R + .3575761 * G + .1804375 * Bc) / .950456, y = .2126729 * R + .7151522 * G + .0721750 * Bc, z = (.0193339 * R + .1191920 * G + .9503041 * Bc) / 1.088754;
+  const f = (t) => (t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const fx_ = f(x), fy = f(y), fz = f(z);
+  return [116 * fy - 16, 500 * (fx_ - fy), 200 * (fy - fz)];
+}
+const REFS = B.tissue.map((t) => labJS(...t.ref));
+gl.uniform3fv(U('refs'), REFS.flat());
+gl.uniform3fv(U('outs'), B.tissue.map((t) => t.out.map((c) => c / 255)).flat());
+gl.uniform1i(U('tex'), 0);
+
+// ------------------------------------------------------------ the tracked data at any source time
+const theta = (ts) => { const x = clamp(ts * B.fps, 0, B.n - 1), i = Math.min(B.n - 2, Math.floor(x)), k = x - i; return B.theta[i] * (1 - k) + B.theta[i + 1] * k; };
+const anchorSrc = (key, ts) => { const A = B.anchors[key], x = clamp(ts * B.fps, 0, B.n - 1), i = Math.min(B.n - 2, Math.floor(x)), k = x - i; return [A[i][0] * (1 - k) + A[i + 1][0] * k, A[i][1] * (1 - k) + A[i + 1][1] * k]; };
+function timeForTheta(th) {  // the flex phase as a monotone table: an angle on the slider becomes a moment of the clip
+  const M = B.flex_mono, T = B.flex_t;
+  if (th <= M[0]) return T[0];
+  for (let i = 1; i < M.length; i++) if (M[i] >= th) { const k = (th - M[i - 1]) / Math.max(1e-6, M[i] - M[i - 1]); return T[i - 1] + (T[i] - T[i - 1]) * k; }
+  return T[T.length - 1];
+}
+const TH_MIN = B.flex_mono[0], TH_MAX = B.flex_mono[B.flex_mono.length - 1];
+// the chapter's crop of the clip; a stage taller than the clip allows crops narrower at the same centre
+function cropOf(cam) {
+  const [z, cx, cy] = cam, cw = Math.min(B.sw / z, B.sh * 1080 / L.sth), ch = cw * L.sth / 1080;
+  return [clamp(cx - cw / 2, 0, B.sw - cw), clamp(cy - ch / 2, 0, B.sh - ch), cw, ch];
+}
+
+// ------------------------------------------------------------ chapters, state
+const CHAP = [['00', 'Overview'], ['01', 'Two heads'], ['02', 'Tendon'], ['03', 'Brachialis'], ['04', 'Elbow hinge'], ['05', 'Tissue map']];
+const PILL = (i) => 22 + i * 174;
+$('pills').innerHTML = CHAP.map(([n, name], i) => `<div class="pill" id="p${i}" style="left:${PILL(i)}px"><span class="n">${n}</span>${name}<i id="pp${i}"></i></div>`).join('');
+const TOUR_DWELL = [6.0, 6.5, 6.5, 6.0, 6.5, 7.0];
+const TOUR_PICK = [null, 'biceps', 'tendon', null, 'elbow', null];
+const S = {chap: 0, chapT: now(), camFrom: B.chapters[0].cam, camT0: -10, playing: true, sel: null, selT: 0, selChap: 0,
+           div: null, divFrom: 1, divT0: 0, drag: null, tour: true, lastInput: -1e9, theta: 67, vel: 0, flow: 0, lastT: now(), comp: B.tissue.map((t) => [t.name, 0])};
+function camNow(t) { const c = B.chapters[S.chap].cam, k = ease5((t - S.camT0) / 1.3); return c.map((v, j) => S.camFrom[j] + (v - S.camFrom[j]) * k); }
+function setChap(i, t = now()) {
+  S.camFrom = camNow(t); S.camT0 = t; S.chap = i; S.chapT = t;
+  if (i === 5) { S.div = 'auto'; S.divT0 = t; S.sel = 'tissue'; S.selT = t; S.selChap = 5; }
+  else S.div = null;
+  // on a phone the open chapter's pill scrolls into view
+  if (L.mob) { const p = $(`p${i}`), row = $('pills'); row.scrollTo({left: p.offsetLeft - (row.clientWidth - p.offsetWidth) / 2, behavior: 'smooth'}); }
+}
+function select(key, t = now()) { S.sel = key; S.selT = t; S.selChap = S.chap; }
+function userInput() { S.lastInput = now(); if (S.tour) { S.tour = false; } }
+// the browser may refuse to start the clip by itself (iOS Low Power Mode): then the hint asks for a tap
+function tryPlay() { const p = vid.play(); if (p && p.catch) p.catch(() => { if (S.playing) $('hint').style.display = 'flex'; }); }
+function setPlaying(p) { S.playing = p; if (p) tryPlay(); else vid.pause(); }
+vid.addEventListener('playing', () => { $('hint').style.display = 'none'; });
+
+// ------------------------------------------------------------ the control bar
+const SLG = (c) => ({ox: 12, w: c._w - 24, y: Math.round(c._h * 0.47)});
+function slider(th, drag) {
+  const c = $('sl'), g = ctx2(c), {ox, w, y} = SLG(c), m = L.mob;
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(ox, y - 3, w, 6, 3); g.fill();
+  g.fillStyle = C.or; g.beginPath(); g.roundRect(ox, y - 3, w * clamp(th / 145), 6, 3); g.fill();
+  g.font = `${m ? 9 : 10}px Mono, monospace`; g.fillStyle = '#7d848a';
+  for (const a of [0, 45, 90, 145]) { const x = ox + w * a / 145; g.fillRect(x - .5, y + 8, 1, 4); g.fillText(`${a}°`, clamp(x - 6, 0, ox + w - 20), y + (m ? 21 : 26)); }
+  const hx = ox + w * clamp(th / 145);
+  if (drag) { g.fillStyle = 'rgba(255,138,61,.28)'; g.beginPath(); g.arc(hx, y, 17, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, y, drag ? 11 : 10, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = C.or; g.lineWidth = 3; g.stroke();
+}
+function playIcon(playing) {
+  const c = $('pi'), g = ctx2(c), s = c._w / 22;
+  g.scale(s, s); g.fillStyle = '#141414';
+  if (playing) { g.fillRect(5, 3, 4, 16); g.fillRect(13, 3, 4, 16); } else { g.beginPath(); g.moveTo(6, 2); g.lineTo(19, 11); g.lineTo(6, 20); g.fill(); }
+}
+
+// ------------------------------------------------------------ the inspector
+const INSPECT = {
+  biceps: ['Biceps brachii', 'Two heads, one belly. It bends the elbow and turns the palm up.', (f) => [['shortening', `−${f.len.toFixed(1)} %`], ['activation', `${Math.round(f.act * 100)} %`]], 'emg'],
+  tendon: ['Distal biceps tendon', 'One cord into the radial tuberosity. Its lever grows as the elbow bends.', (f) => [['lever r', `${f.arm.toFixed(2)} cm`], ['at θ', `${f.ang.toFixed(1)}°`]], 'lever'],
+  elbow: ['Humeroulnar joint', 'The ulna rolls on the trochlea: a hinge with one degree of freedom.', (f) => [['θ', `${f.ang.toFixed(1)}°`], ['range', '0 – 145°']], 'stick'],
+  tissue: ['Tissue map', 'Every pixel sorted by colour into five tissues, counted per frame. Drag the divider.', () => [], 'table'],
+};
+function inspectorArt(kind, f) {
+  const c = $('ic'), hgt = kind === 'table' ? (L.mob ? 40 : 64) : (L.mob ? 38 : 46);
+  $('insp').classList.toggle('wide', kind === 'table');
+  if (c.offsetHeight !== hgt) c.style.height = `${hgt}px`;
+  if (c.offsetWidth !== c._w || c.offsetHeight !== c._h) sizeCanvas(c);
+  const g = ctx2(c), W_ = c._w, H_ = c._h, sx = W_ / 244;
+  if (kind === 'emg') {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(0, 0, W_, H_, 8); g.fill();
+    for (const [x, k] of [[96, 1], [160, .86]]) {
+      const a = clamp(f.act * k), r = (10 + 16 * a) * H_ / 46, cy = H_ * 0.46, gr = g.createRadialGradient(x * sx, cy, 0, x * sx, cy, r);
+      gr.addColorStop(0, `rgba(255,${Math.round(240 - 150 * a)},90,${0.55 + 0.45 * a})`); gr.addColorStop(1, 'rgba(255,90,30,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x * sx, cy, r, 0, Math.PI * 2); g.fill();
+    }
+    g.font = '9px Mono, monospace'; g.fillStyle = '#7d848a'; g.fillText('long', 84 * sx, H_ - 4); g.fillText('short', 146 * sx, H_ - 4); g.fillText('EMG', 8, 13);
+  } else if (kind === 'lever') {
+    g.strokeStyle = C.cyan; g.lineWidth = 2; g.beginPath();
+    for (let a = 0; a <= 145; a += 3) { const x = (a / 145) * (W_ - 12) + 6, y = H_ - 6 - ((rArm(a) - 1.4) / 3.3) * (H_ - 14); a ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc((f.ang / 145) * (W_ - 12) + 6, H_ - 6 - ((rArm(f.ang) - 1.4) / 3.3) * (H_ - 14), 4, 0, Math.PI * 2); g.fill();
+    g.font = '9px Mono, monospace'; g.fillStyle = '#7d848a'; g.fillText('r(θ) cm', 6, 10);
+  } else if (kind === 'stick') {
+    const ex = 40, ey = H_ - 8, Ln = Math.min(34, H_ - 12);
+    g.lineCap = 'round'; g.strokeStyle = '#efe2c4'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(ex - Ln, ey); g.lineTo(ex, ey); g.stroke();
+    const r = (f.ang * Math.PI) / 180;
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + Math.cos(-r) * Ln, ey + Math.sin(-r) * Ln); g.stroke();
+    g.strokeStyle = C.or; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey, 13, -r, 0); g.stroke();
+    g.fillStyle = C.pink; g.beginPath(); g.arc(ex, ey, 4.5, 0, Math.PI * 2); g.fill();
+    g.font = '600 13px Mono, monospace'; g.fillStyle = C.or; g.fillText(`${f.ang.toFixed(0)}°`, L.mob ? 84 : 92, H_ * 0.5 + (L.mob ? 5 : 0));
+    if (!L.mob) { g.font = '9px Mono, monospace'; g.fillStyle = '#7d848a'; g.fillText('humerus fixed · forearm tracked', 92, H_ * 0.5 + 15); }
+  } else if (kind === 'table') {
+    // two columns in the desktop callout, three in the phone strip
+    const nc = L.mob ? 3 : 2, cwid = W_ / nc;
+    S.comp.forEach(([n, p], i) => {
+      const x = (i % nc) * cwid, y = Math.floor(i / nc) * (L.mob ? 19 : 21) + 2, col = B.tissue[i].out;
+      g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(x, y + 2, 9, 9);
+      g.font = `500 ${L.mob ? 10.5 : 11.5}px In, sans-serif`; g.fillStyle = '#c7ccd0'; g.fillText(n.split(' ')[0].toLowerCase(), x + 15, y + 11);
+      g.font = `600 ${L.mob ? 10.5 : 11.5}px Mono, monospace`; g.fillStyle = '#fff'; g.fillText(`${Math.round(p)}%`, x + cwid - (L.mob ? 36 : 40), y + 11);
+    });
+  }
+}
+// the callout: beside the clicked structure, on the side chosen once per selection, following the structure averaged over
+// a second so it never shakes; on a phone it is laid out in CSS px over the picture, its box mapped back to stage px
+function inspector(t, f) {
+  const el = $('insp'), sel = S.sel;
+  if (!sel) { el.style.opacity = 0; return null; }
+  const I = INSPECT[sel];
+  const k = ease5((t - S.selT) / 0.3) * (S.selChap === S.chap ? 1 : 1 - ease5((t - S.chapT) / 0.3));
+  if (k <= 0.001) { el.style.opacity = 0; if (S.selChap !== S.chap) S.sel = null; return null; }
+  $('iname').textContent = I[0]; $('ifact').textContent = I[1];
+  $('irows').innerHTML = I[2](f).map(([a, b]) => `<div class="irow"><span>${a}</span><b>${b}</b></div>`).join('');
+  inspectorArt(I[3], f);
+  // u: the callout's units per stage px (1 on desktop, the stage scale on a phone)
+  const u = L.mob ? L.k : 1, sy = L.mob ? (parseFloat(stage.style.transform.split(',')[1]) || 0) : 0;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let x, y, live = null, docked = 0;
+  if (L.mob) {
+    // a phone: a full-width strip above the pills, or under the caption when the structure sits in the lower half
+    const capB = $('gHead').offsetTop + $('gHead').offsetHeight + 6, pillT = $('pills').offsetTop - 8;
+    live = sel === 'tissue' ? null : f.anchors[sel];
+    const a = sel === 'tissue' ? null : f.anchorsSmooth[sel];
+    if (sel !== 'tissue' && (!a || !live)) { el.style.opacity = 0; return null; }
+    if (S.selSide == null || S.selSideT !== S.selT) { S.selSide = a ? a[1] * u + sy < (capB + pillT) / 2 : false; S.selSideT = S.selT; }
+    x = 10; docked = S.selSide ? 1 : -1;
+    y = S.selSide ? pillT - h : capB;
+  } else if (sel === 'tissue') { x = 1080 - 24 - w; y = 186; }
+  else {
+    const a = f.anchorsSmooth[sel]; live = f.anchors[sel];
+    if (!a || !live) { el.style.opacity = 0; return null; }
+    if (S.selSide == null || S.selSideT !== S.selT) { S.selSide = a[0] < 560; S.selSideT = S.selT; }
+    x = clamp(S.selSide ? a[0] + 70 : a[0] - 70 - w, 24, 1080 - 24 - w);
+    y = clamp(a[1] - h / 2, 180, 1140 - h);
+  }
+  el.style.left = `${x}px`; el.style.top = `${y + (1 - k) * 10 * (docked || 1)}px`; el.style.opacity = k;
+  const box = [x / u, (y - sy) / u, (x + w) / u, (y + h - sy) / u];
+  if (live) {
+    // the leader runs to the callout's near edge: its side on desktop, its top or bottom on a phone
+    const ex = docked ? clamp(live[0], box[0] + 30, box[2] - 30) : live[0] < box[0] ? box[0] : box[2];
+    const ey = docked > 0 ? box[1] : docked < 0 ? box[3] : clamp(live[1], box[1] + 24, box[3] - 24);
+    ov.globalAlpha = k; ov.strokeStyle = 'rgba(255,138,61,.85)'; ov.lineWidth = 1.4 * L.ui;
+    ov.beginPath(); ov.moveTo(live[0], live[1]); ov.lineTo(ex, ey); ov.stroke();
+    ov.fillStyle = C.or; ov.beginPath(); ov.arc(ex, ey, 3 * L.ui, 0, Math.PI * 2); ov.fill(); ov.globalAlpha = 1;
+  }
+  return [box[0] - 8, box[1] - 8, box[2] + 8, box[3] + 8];
+}
+
+// ------------------------------------------------------------ on the arm: grid, particles, hotspots, labels, tags, divider
+const HOT = ['biceps', 'tendon', 'elbow'];
+function glowDot(g, x, y, r, a, hot) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3.2);
+  gr.addColorStop(0, `rgba(255,255,240,${a})`);
+  gr.addColorStop(.3, hot ? `rgba(255,205,110,${0.8 * a})` : `rgba(120,230,255,${0.7 * a})`);
+  gr.addColorStop(1, hot ? 'rgba(255,140,40,0)' : 'rgba(40,140,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3.2, 0, Math.PI * 2); g.fill();
+}
+function particles(t, f) {
+  const P = f.path, s = f.scale;
+  const seg = []; let Lt = 0;
+  for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(l); Lt += l; }
+  const pt = (u) => { let d = u * Lt; for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const k = d / seg[i]; return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; } d -= seg[i]; } return P[P.length - 1]; };
+  fx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 64; i++) {
+    const u = ((i * 0.6180339) % 1 + f.flow) % 1, [x, y] = pt(u), off = (((i * 7919) % 17) - 8) * 1.5;
+    glowDot(fx, x + off * 0.4, y + off, (2.4 + 1.8 * ((i * 31) % 5) / 4) * s, 0.35 + 0.65 * Math.sin(Math.PI * u), true);
+  }
+  for (const [key, n, hot] of [['insertion', 22, true], ['elbow', 16, false]]) {
+    const p = f.anchors[key]; if (!p) continue;
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + t * (0.6 + 0.4 * ((i % 3) / 2)), rr = (6 + ((i * 37) % 23) * (0.8 + f.act)) * s; glowDot(fx, p[0] + Math.cos(a) * rr, p[1] + Math.sin(a) * rr * 0.7, (1.6 + (i % 3)) * s, 0.25 + 0.55 * f.act, hot); }
+  }
+  fx.globalCompositeOperation = 'source-over';
+}
+function grid() {
+  const step = 36 * Math.max(1, L.ui * 0.75);
+  fx.strokeStyle = 'rgba(150,170,185,.05)'; fx.lineWidth = Math.max(1, L.ui * 0.8);
+  for (let x = 0; x < 1080; x += step) { fx.beginPath(); fx.moveTo(x + .5, 0); fx.lineTo(x + .5, L.sth); fx.stroke(); }
+  for (let y = 0; y < L.sth; y += step) { fx.beginPath(); fx.moveTo(0, y + .5); fx.lineTo(1080, y + .5); fx.stroke(); }
+}
+const HIT = () => 30 * L.ui;
+function hotspot(p, t, sel, hov) {
+  if (!p) return;
+  const [x, y] = p, pulse = (t * 1.3) % 1, s = L.ui;
+  ov.strokeStyle = `rgba(255,138,61,${0.7 * (1 - pulse)})`; ov.lineWidth = 2 * s;
+  ov.beginPath(); ov.arc(x, y, (11 + 17 * pulse) * s, 0, Math.PI * 2); ov.stroke();
+  ov.fillStyle = sel ? C.or : 'rgba(16,18,20,.85)';
+  ov.beginPath(); ov.arc(x, y, (hov ? 13 : 11) * s, 0, Math.PI * 2); ov.fill();
+  ov.strokeStyle = sel ? '#fff' : C.or; ov.lineWidth = 2 * s; ov.stroke();
+  ov.strokeStyle = sel ? '#141414' : '#fff'; ov.lineWidth = 2 * s;
+  ov.beginPath(); ov.moveTo(x - 5 * s, y); ov.lineTo(x + 5 * s, y); ov.moveTo(x, y - 5 * s); ov.lineTo(x, y + 5 * s); ov.stroke();
+}
+let AV = [];
+function label(f, Lb, since) {
+  const p = f.anchors[Lb.key]; if (!p) return;
+  const k = clamp((since - Lb.delay) / 0.25); if (k <= 0) return;
+  const [x, y] = p, s = L.ui, ls = 1.1 * s, o = 1 + (s - 1) * 0.45;  // marks UI times bigger, the leader lines a little longer
+  const n = Math.floor(clamp((since - Lb.delay) / 0.9) * Lb.text.length), str = Lb.text.slice(0, n);
+  ov.font = `600 ${15 * s}px In, sans-serif`;
+  const wF = ov.measureText(Lb.text).width + (Lb.text.length - 1) * ls, w = ov.measureText(str).width + Math.max(0, str.length - 1) * ls;
+  // the first free spot of eight: the four mirrors of the offset, then the same pushed further out; every label and tag
+  // already drawn this frame is in AV, so labels never land on each other; none free, the first one stands
+  let tx = 0, ty = 0, bx = 0, box = null;
+  for (const m of [1, 1.7]) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    if (box && !box.hit) break;
+    const X = x + Lb.dx * o * sx * (m > 1 ? 1.25 : 1), Y = y + Lb.dy * o * sy * m, b = Math.max(24, Math.min(1056 - wF, Lb.dx * sx < 0 ? X - wF - 16 * s : X + 6 * s));
+    const r = [b - 8 * s, Y - 14 * s, b + wF + 8 * s, Y + 14 * s];
+    const hit = Y < L.top + 14 * s || Y > L.bot - 14 * s || AV.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    if (!box || !hit) box = {X, Y, b, r, hit};
+  }
+  tx = box.X; ty = box.Y; bx = box.b; AV.push(box.r);
+  ov.globalAlpha = k;
+  ov.strokeStyle = 'rgba(255,255,255,.9)'; ov.lineWidth = 1.2 * s;
+  ov.beginPath(); ov.moveTo(x, y); ov.lineTo(tx, ty); ov.stroke();
+  ov.fillStyle = 'rgba(12,14,16,.82)'; ov.beginPath(); ov.roundRect(bx - 9 * s, ty - 14 * s, w + 18 * s, 28 * s, 6 * s); ov.fill();
+  ov.fillStyle = C.cream; ov.letterSpacing = `${ls}px`; ov.fillText(str, bx, ty + 5 * s); ov.letterSpacing = '0px';
+  ov.globalAlpha = 1;
+}
+let CARD = null;
+function tag(p, text, dx, dy, a) {
+  if (!p || a <= 0) return;
+  const s = L.ui, o = 1 + (s - 1) * 0.45, x = p[0] + dx * o, y = p[1] + dy * o;
+  ov.font = `600 ${13 * s}px Mono, monospace`;
+  const w = ov.measureText(text).width;
+  // a tag that would sit on the callout, a hotspot, the caption or the controls (all in AV) is left out this frame
+  const r = [x - 12 * s, y - 15 * s, x + w + 12 * s, y + 15 * s];
+  if (AV.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) return;
+  ov.globalAlpha = a;
+  ov.fillStyle = 'rgba(30,18,6,.8)'; ov.strokeStyle = 'rgba(255,138,61,.9)'; ov.lineWidth = 1.2 * s;
+  ov.beginPath(); ov.roundRect(x - 9 * s, y - 12 * s, w + 18 * s, 24 * s, 12 * s); ov.fill(); ov.stroke();
+  ov.fillStyle = '#ffbe82'; ov.fillText(text, x, y + 4 * s); ov.globalAlpha = 1;
+  AV.push(r);
+}
+function divider(div, drag, hov) {
+  if (div == null) return;
+  const x = div * 1080, s = L.ui, Y = L.divY;
+  ov.strokeStyle = '#fff'; ov.lineWidth = 2 * s; ov.beginPath(); ov.moveTo(x, L.top + 6); ov.lineTo(x, L.bot); ov.stroke();
+  ov.fillStyle = '#fff'; ov.beginPath(); ov.arc(x, Y, (drag || hov ? 23 : 20) * s, 0, Math.PI * 2); ov.fill();
+  ov.strokeStyle = C.or; ov.lineWidth = 3 * s; ov.stroke();
+  ov.fillStyle = '#141414'; ov.beginPath();
+  ov.moveTo(x - 12 * s, Y); ov.lineTo(x - 4 * s, Y - 7 * s); ov.lineTo(x - 4 * s, Y + 7 * s); ov.closePath();
+  ov.moveTo(x + 12 * s, Y); ov.lineTo(x + 4 * s, Y - 7 * s); ov.lineTo(x + 4 * s, Y + 7 * s); ov.closePath(); ov.fill();
+  ov.font = `700 ${10.5 * s}px Mono, monospace`; ov.fillStyle = '#fff';
+  const lw = ov.measureText('PHOTO').width;
+  ov.fillText('PHOTO', x - lw - 14 * s, L.top + 30 * s); ov.fillText('TISSUE MAP', x + 14 * s, L.top + 30 * s);
+}
+
+// ------------------------------------------------------------ the tissue count: a small copy of the frame, sorted on the CPU
+const small = document.createElement('canvas'); small.width = 104; small.height = 139;
+const sg = small.getContext('2d', {willReadFrequently: true});
+let lastCount = 0;
+function countTissues() {
+  try { sg.drawImage(vid, 0, 0, small.width, small.height); } catch (e) { return; }
+  const d = sg.getImageData(0, 0, small.width, small.height).data, n = [0, 0, 0, 0, 0];
+  let on = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const Lb = labJS(d[i], d[i + 1], d[i + 2]);
+    if (Lb[0] * 2.55 <= 45) continue;
+    on++;
+    let best = 1e9, bi = 0;
+    for (let j = 0; j < 5; j++) { const dl = (Lb[0] - REFS[j][0]) * 2.55, da = Lb[1] - REFS[j][1], db = Lb[2] - REFS[j][2], e = dl * dl + da * da + db * db; if (e < best) { best = e; bi = j; } }
+    n[bi]++;
+  }
+  S.comp = B.tissue.map((t, j) => [t.name, (100 * n[j]) / Math.max(1, on)]);
+}
+
+// ------------------------------------------------------------ input: pills, play, slider, hotspots, divider, keys
+const toStage = (e) => { const r = stage.getBoundingClientRect(), k = L.k; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
+let F = null;  // the frame drawn last: its screen anchors and divider, for hit tests
+// any first touch starts a clip the browser held back
+// (S.kicked: that touch already did the play button's job, so its click must not pause again)
+addEventListener('pointerdown', () => { if (S.playing && vid.paused) { tryPlay(); S.kicked = now(); } }, {capture: true});
+$('hint').addEventListener('click', () => { S.playing = true; tryPlay(); });
+CHAP.forEach((_, i) => $(`p${i}`).addEventListener('click', () => { userInput(); setChap(i); }));
+$('playb').addEventListener('click', () => { userInput(); if (now() - (S.kicked || -9) < 0.6) return; if (S.playing && vid.paused) tryPlay(); else setPlaying(!S.playing); });
+function hitHot(p) { if (!F) return null; for (const h of HOT) { const a = F.anchors[h]; if (a && Math.hypot(p[0] - a[0], p[1] - a[1]) < HIT()) return h; } return null; }
+const onDivider = (p) => F && F.div != null && Math.abs(p[0] - F.div * 1080) < HIT() && p[1] > L.top && p[1] < L.bot;
+// the slider takes its own pointer: the position along its track, in its drawing units
+function scrubFrom(e) {
+  const c = $('sl'), r = c.getBoundingClientRect(), {ox, w} = SLG(c), x = (e.clientX - r.left) * (c._w / r.width);
+  vid.currentTime = timeForTheta(clamp(((x - ox) / w) * 145, TH_MIN, TH_MAX));
+}
+$('sl').addEventListener('pointerdown', (e) => {
+  e.stopPropagation(); userInput(); setPlaying(false); S.drag = 'slider'; scrubFrom(e);
+  $('sl').setPointerCapture(e.pointerId); e.preventDefault();
+});
+$('sl').addEventListener('pointermove', (e) => { if (S.drag === 'slider') scrubFrom(e); });
+stage.addEventListener('pointerdown', (e) => {
+  const p = toStage(e);
+  if (onDivider(p)) { userInput(); S.drag = 'divider'; S.div = clamp(p[0] / 1080, 0.06, 1); }
+  else { const h = hitHot(p); if (h) { userInput(); select(h); } else return; }
+  stage.setPointerCapture(e.pointerId); e.preventDefault();
+});
+stage.addEventListener('pointermove', (e) => {
+  const p = toStage(e);
+  if (S.drag === 'divider') S.div = clamp(p[0] / 1080, 0.06, 1);
+  S.hover = e.pointerType === 'mouse' ? p : null;
+  stage.style.cursor = S.drag === 'divider' || onDivider(p) ? 'ew-resize' : hitHot(p) ? 'pointer' : '';
+});
+const endDrag = () => { if (S.drag) { S.drag = null; S.lastInput = now(); } };
+for (const el of [stage, $('sl')]) { el.addEventListener('pointerup', endDrag); el.addEventListener('pointercancel', endDrag); }
+stage.addEventListener('pointerleave', () => { S.hover = null; });
+addEventListener('keydown', (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^[0-5]$/.test(e.key)) { userInput(); setChap(+e.key); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { userInput(); setChap((S.chap + (e.key === 'ArrowRight' ? 1 : 5)) % 6); e.preventDefault(); }
+  else if (e.key === ' ') { userInput(); setPlaying(!S.playing); e.preventDefault(); }
+});
+
+// ------------------------------------------------------------ one frame
+let shown = false;
+function frame() {
+  const t = now(), dt = Math.min(0.1, t - S.lastT); S.lastT = t;
+  // the tour: when nobody has touched the page for 25 s it takes over again; it walks the chapters and opens a callout
+  if (!S.tour && !S.drag && t - S.lastInput > 25) { S.tour = true; S.chapT = t; if (!S.playing) setPlaying(true); }
+  if (S.tour) {
+    if (t - S.chapT > TOUR_DWELL[S.chap]) setChap((S.chap + 1) % 6, t);
+    const pick = TOUR_PICK[S.chap];
+    if (pick && S.sel !== pick && t - S.chapT > 1.6) select(pick, t);
+  }
+  const ts = vid.currentTime || 0;
+  const th = theta(ts);
+  if (dt > 0) { const v = (th - S.theta) / dt; S.vel = Math.abs(v) > 600 ? S.vel : S.vel * 0.7 + v * 0.3; }
+  S.theta = th;
+  S.flow = (S.flow + (0.05 + 0.6 * Math.min(1, Math.abs(S.vel) / 160)) * dt) % 1;
+  const cam = camNow(t), [x0, y0, cw, ch] = cropOf(cam), sc = 1080 / cw;
+  const scr = (p) => [(p[0] - x0) * sc, (p[1] - y0) * L.sth / ch];
+  const inside = (p) => (p[0] > 40 && p[0] < 1040 && p[1] > L.top + 10 && p[1] < L.bot - 10 ? p : null);
+  const anchors = {}, anchorsSmooth = {};
+  for (const k of Object.keys(B.anchors)) {
+    anchors[k] = inside(scr(anchorSrc(k, ts)));
+    let sx = 0, sy = 0, n = 0;
+    for (let d = -0.5; d <= 0.5001; d += 0.25) { const q = scr(anchorSrc(k, clamp(ts + d, 0, (B.n - 1) / B.fps))); sx += q[0]; sy += q[1]; n++; }
+    anchorsSmooth[k] = inside([sx / n, sy / n]);
+  }
+  const path = [B.pull0, ...['bic_up', 'biceps', 'tendon', 'insertion'].map((k) => anchorSrc(k, ts))].map(scr);
+  const vel = S.vel, act = Math.min(1, Math.max(0.05, 0.12 + 0.5 * clamp((th - 45) / 95) + 0.4 * clamp(vel / 160) - 0.12 * clamp(-vel / 160)));
+  // the divider: in the tissue chapter it sweeps in by itself, then stays where the visitor leaves it
+  let div = null;
+  if (S.chap === 5) {
+    if (S.div === 'auto') { const k = ease5((t - S.divT0 - 0.4) / 0.9); div = 1 - 0.45 * k; if (k >= 1) S.div = 0.55; }
+    else div = S.div;
+    if (div > 0.995) div = null;
+  }
+  const f = {ang: th, vel, arm: rArm(th), len: shortPct(th), act, anchors, anchorsSmooth, path, flow: S.flow, div, scale: L.mob ? 1 + (L.ui - 1) * 0.6 : 1};
+  F = f;
+  if (t - lastCount > 0.3 && vid.readyState >= 2) { countTissues(); lastCount = t; }
+
+  // the arm
+  if (vid.readyState >= 2) {
+    gl.viewport(0, 0, glc.width, glc.height);
+    gl.bindTexture(gl.TEXTURE_2D, texo);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid);
+    gl.uniform4f(U('crop'), x0 / B.sw, y0 / B.sh, cw / B.sw, ch / B.sh);
+    gl.uniform1f(U('div'), div == null ? 2 : div);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (!shown) { shown = true; $('poster').style.opacity = 0; }
+  }
+  // the overlay, drawn in stage px at the canvases' pixel density
+  fx.setTransform(L.R, 0, 0, L.R, 0, 0); ov.setTransform(L.R, 0, 0, L.R, 0, 0);
+  fx.clearRect(0, 0, 1080, L.sth); ov.clearRect(0, 0, 1080, L.sth);
+  grid();
+  const chD = B.chapters[S.chap], since = t - S.chapT;
+  const card = inspector(t, f), shownSel = card ? S.sel : null;
+  CARD = card;
+  AV = [[0, 0, 1080, L.top], [0, L.bot, 1080, L.sth], ...(card ? [card] : [])];
+  // the hotspots too, so no label or tag lands on a point people tap
+  for (const h of HOT) { const p = anchors[h]; if (p) AV.push([p[0] - 20 * L.ui, p[1] - 20 * L.ui, p[0] + 20 * L.ui, p[1] + 20 * L.ui]); }
+  if (chD.particles !== false) {
+    particles(t, f);
+    // the tags first, so the labels that follow step around them
+    const k = clamp((since - 1.6) / 0.4);
+    if (shownSel !== 'tendon') tag(anchors.insertion, `r ≈ ${f.arm.toFixed(2)} cm`, 28, 32, k);
+    if (shownSel !== 'biceps') tag(anchors.biceps, `ΔL −${f.len.toFixed(1)}%`, 26, -42, k);
+    if (S.chap !== 4 && shownSel !== 'elbow') tag(anchors.elbow, `θ ${th.toFixed(0)}°`, -100, 46, k);
+  }
+  for (const Lb of chD.labels) label(f, Lb, since);
+  const hp = S.hover;
+  for (const h of HOT) { const p = anchors[h]; hotspot(p, t, S.sel === h && card, p && hp && Math.hypot(hp[0] - p[0], hp[1] - p[1]) < HIT()); }
+  divider(div, S.drag === 'divider', hp && onDivider(hp));
+  // header, pills, bar, caption
+  $('hchip').textContent = `θ ${th.toFixed(1)}°`;
+  $('m1').textContent = `SAGITTAL · ${chD.view}`;
+  $('m2').textContent = `r ${f.arm.toFixed(2)} cm  ΔL −${f.len.toFixed(1)}%`;
+  $('m3').textContent = `ZOOM ${cam[0].toFixed(2)}×`;
+  CHAP.forEach((_, i) => {
+    $(`p${i}`).className = `pill${i === S.chap ? ' on' : ''}`;
+    $(`pp${i}`).style.width = i === S.chap && S.tour ? `${clamp(since / TOUR_DWELL[S.chap]) * 100}%` : '0';
+  });
+  playIcon(S.playing && !vid.paused);
+  $('pst').textContent = S.playing && !vid.paused ? 'PLAYING' : S.drag === 'slider' ? 'SCRUBBING' : 'PAUSED';
+  $('sv').textContent = `${th.toFixed(1)}°`;
+  slider(th, S.drag === 'slider');
+  $('cn').textContent = `${CHAP[S.chap][0]} ${CHAP[S.chap][1].toUpperCase()}`;
+  if ($('ct').textContent !== chD.title) { $('ct').textContent = chD.title; $('cx').textContent = chD.text; requestAnimationFrame(layout); }
+  requestAnimationFrame(frame);
+}
+layout();
+vid.addEventListener('canplay', () => { if (S.playing) tryPlay(); }, {once: true});
+setChap(0); S.camT0 = -10;
+requestAnimationFrame(frame);
+// the site's poster hook: the page has drawn its first frame
+vid.addEventListener('loadeddata', () => requestAnimationFrame(() => { window.SIM_SHOWN = true; dispatchEvent(new Event('simframe')); }), {once: true});
+</script>
+</body>
+</html>

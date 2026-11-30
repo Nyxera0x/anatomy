@@ -1,0 +1,16 @@
+{
+  "name": "anatomy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A Claude Code skill that turns a movement into live anatomy: a generated specimen in motion, tracked frame by frame, as a 30 s film and a page you can play with.",
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm install && npx playwright install chromium"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/inter": "5.2.5",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "playwright": "1.58.2"
+  }
+}
