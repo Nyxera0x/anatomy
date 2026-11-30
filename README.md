@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/banner.png" alt="Claude Code x anatomy: explore the anatomy of movement" width="100%"></p>
-
 <h1 align="center">anatomy</h1>
 
 <p align="center"><b>A movement in. Live anatomy out.</b><br>
