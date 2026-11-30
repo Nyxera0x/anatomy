@@ -26,9 +26,9 @@ how far the muscle shortens. Out come:
 
 <table>
 <tr>
-<td width="33%"><img src="docs/biceps-curl.gif" alt="The biceps curl film"><br><b>Biceps curl</b><br><sub>The elbow flexes 67-132 degrees, the biceps shortens and thickens, the tendon pulls the radius.</sub></td>
-<td width="33%"><img src="docs/push-up.gif" alt="The push-up film"><br><b>Push-up</b><br><sub>The triceps pulls on the point of the elbow 2 cm from the hinge while the hand pushes 25 cm out: about 13 times the push.</sub></td>
-<td width="33%"><img src="docs/calf-raise.gif" alt="The calf raise film"><br><b>Calf raise</b><br><sub>The heel rises 69 mm; on one foot the Achilles pulls 2.3 times body weight.</sub></td>
+<td width="33%" valign="top"><img src="docs/biceps-curl.gif" alt="The biceps curl film"><br><b>Biceps curl</b><br><sub>The elbow flexes 67-132 degrees, the biceps shortens and thickens, the tendon pulls the radius.</sub></td>
+<td width="33%" valign="top"><img src="docs/push-up.gif" alt="The push-up film"><br><b>Push-up</b><br><sub>The triceps pulls on the point of the elbow 2 cm from the hinge while the hand pushes 25 cm out: about 13 times the push.</sub></td>
+<td width="33%" valign="top"><img src="docs/calf-raise.gif" alt="The calf raise film"><br><b>Calf raise</b><br><sub>The heel rises 69 mm; on one foot the Achilles pulls 2.3 times body weight.</sub></td>
 </tr>
 </table>
 
