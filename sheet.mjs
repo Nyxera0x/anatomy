@@ -80,10 +80,37 @@ times = [...new Set(times.map((t) => Math.min(Math.max(t, 0), duration - eps).to
   .map(Number)
   .sort((a, b) => a - b);
 
-const base = video.replace(/\.[^.]+$/, '') + '_sheets';
-const dir = path.join(base, name);
-fs.rmSync(dir, {recursive: true, force: true});
-fs.mkdirSync(dir, {recursive: true});
+
+const base = path.resolve(video.replace(/\.[^.]+$/, '') + '_sheets');
+
+if (
+  typeof name !== 'string' ||
+  !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(name) ||
+  name === '.' ||
+  name === '..'
+) {
+  throw new Error('Invalid sheet name');
+}
+
+const dir = path.resolve(base, name);
+const relative = path.relative(base, dir);
+
+if (
+  !relative ||
+  relative.startsWith('..') ||
+  path.isAbsolute(relative)
+) {
+  throw new Error('Output directory outside allowed location');
+}
+
+fs.mkdirSync(base, {recursive: true});
+
+if (fs.existsSync(dir)) {
+  throw new Error('Output folder already exists. Choose another name.');
+}
+
+fs.mkdirSync(dir);
+
 
 const ffmpeg = (args) => execFileSync(FFMPEG, ['-loglevel', 'error', '-y', ...args], {stdio: 'pipe'});
 
